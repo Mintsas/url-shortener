@@ -327,7 +327,6 @@ export default function App() {
             <Title>URL Shortener by Preechaya<Emoji>💖</Emoji></Title>
             <Subtitle>วาง URL ที่ต้องการย่อ แล้วกด "Shorten" — ผลลัพธ์จะพร้อมใช้งานทันที </Subtitle>
           </div>
-
           <FieldRow>
             <Input value={url} onChange={e=>setUrl(e.target.value)} placeholder="วางหรือพิมพ์ URL เช่น https://example.com" />
             <Button onClick={handleShorten} disabled={isLoading}>{isLoading ? '...กำลังย่อ' : 'Shorten'}</Button>
