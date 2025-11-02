@@ -2,6 +2,7 @@
 import React, { useEffect, useState } from 'react';
 import styled from '@emotion/styled';
 import LeafFall from "./components/LeafFall";
+import { motion, AnimatePresence } from "framer-motion";
 // ---------------------- Styled components (Emotion) ----------------------
 const Page = styled.div`
   min-height: 100vh;
@@ -40,8 +41,8 @@ const Right = styled.div`
 
 const Title = styled.h1`
   margin: 0;
-  font-size: 30px;
-  background: linear-gradient(90deg, #ffbb00ff, #ff0000ff); 
+  font-size: 35px;
+  background: linear-gradient(90deg, #ff7300ff, #ffb619ff, #ff5e00ff, #ffc31cff, #ff7215ff); 
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
 `;
@@ -66,8 +67,8 @@ const FieldRow = styled.div`
 
 const Input = styled.input`
   flex: 1;
-  min-width: 0; /* สำคัญเพื่อให้ flex-shrink ทำงาน */
-  max-width: calc(100% - 120px); /* ปรับตามขนาดปุ่ม */
+  min-width: 0; 
+  max-width: calc(100% - 120px);
   padding: 12px 14px;
   border-radius: 12px;
   border: 1px solid #eee;
@@ -90,9 +91,21 @@ const Button = styled.button`
   background: linear-gradient(90deg, #ffb347, #ff9966);
   color: white;
   min-width:110px;
-  transition: transform .12s ease, box-shadow .12s ease, opacity .12s;
-  &:active { transform: translateY(1px) scale(.995); }
-  &:disabled { opacity: .6; cursor: default; }
+  transition: transform .18s ease, box-shadow .18s ease, opacity .12s;
+
+  &:hover {
+    transform: scale(1.05);          
+    box-shadow: 0 12px 24px rgba(0,0,0,0.1); 
+  }
+
+  &:active {
+    transform: translateY(1px) scale(.995); 
+  }
+
+  &:disabled {
+    opacity: .6; 
+    cursor: default;
+  }
 `;
 
 const SmallButton = styled(Button)`
@@ -107,6 +120,8 @@ const ResultBox = styled.div`
   border: 1px dashed #f0d6e6;
   background: linear-gradient(180deg, #fff, #fffaf8);
 `;
+
+const MotionResultBox = motion(ResultBox);
 
 const ResultLink = styled.a`
   display:inline-block;
@@ -125,9 +140,9 @@ const HistoryList = styled.ul`
 `;
 
 const HistoryContainer = styled.div`
-  max-height: 400px; /* ปรับตามต้องการ */
-  overflow-y: auto; /* เปิด scroll vertical */
-  padding-right: 4px; /* กัน scrollbar ทับ content */
+  max-height: 400px; 
+  overflow-y: auto; 
+  padding-right: 4px; 
 `;
 
 const HistoryItem = styled.li`
@@ -138,6 +153,8 @@ const HistoryItem = styled.li`
   justify-content:space-between;
   align-items:center;
 `;
+
+const MotionHistoryItem = motion(HistoryItem);
 
 const Tiny = styled.span`
   font-size:12px;
@@ -241,7 +258,6 @@ export default function App() {
   /**
    * Shorten by calling is.gd API (simple mode). Returns short URL string.
    * Using third-party free API so resulting URLs are usable across devices.
-   * For production, replace with your own backend or Firebase.
    * @param {string} longUrl
    */
 
@@ -341,108 +357,125 @@ export default function App() {
 
           <div style={{marginTop:8}}>
             <h3 style={{margin:'8px 0'}}>ผลลัพธ์</h3>
-            <ResultBox>
-              {result ? (
-                <div style={{display:'flex', gap:12, alignItems:'flex-start', justifyContent:'space-between'}}>
-                  <div style={{flex:1}}>
-                    <Tiny>Original</Tiny>
-                    <div 
-                      style={{
-                        fontSize:13,
-                        overflowWrap: 'break-word',   // ตัดคำยาวแล้วขึ้นบรรทัดใหม่
-                        wordBreak: 'break-word',      // รองรับ URL ยาว ๆ
-                      }} 
-                      title={result.original}
-                    >
-                      {result.original}
-                    </div>
-
-                    <div style={{marginTop:6}}>
-                      <Tiny>Short</Tiny>
+            <AnimatePresence>
+              {result && (
+                <MotionResultBox
+                  key={result.id}
+                  initial={{ opacity: 0, scale: 0.8 }}
+                  animate={{ opacity: 1, scale: 1 }}
+                  exit={false} 
+                  transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                >
+                  <div style={{display:'flex', gap:12, alignItems:'flex-start', justifyContent:'space-between'}}>
+                    <div style={{flex:1}}>
+                      <Tiny>Original</Tiny>
                       <div 
                         style={{
+                          fontSize:13,
                           overflowWrap: 'break-word',
                           wordBreak: 'break-word',
-                        }}
+                        }} 
+                        title={result.original}
                       >
-                        <ResultLink href={result.short} target="_blank" rel="noreferrer">{result.short}</ResultLink>
+                        {result.original}
+                      </div>
+
+                      <div style={{marginTop:6}}>
+                        <Tiny>Short</Tiny>
+                        <div 
+                          style={{
+                            overflowWrap: 'break-word',
+                            wordBreak: 'break-word',
+                          }}
+                        >
+                          <ResultLink href={result.short} target="_blank" rel="noreferrer">{result.short}</ResultLink>
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div style={{display:'flex', gap:8}}>
-                    <Button onClick={handleCopyShort}>Copy</Button>
-                    <Button onClick={handleOpenShort}>Open</Button>
+                    <div style={{display:'flex', gap:8}}>
+                      <Button onClick={handleCopyShort}>Copy</Button>
+                      <Button onClick={handleOpenShort}>Open</Button>
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div style={{color:'#888'}}>ยังไม่มีผลลัพธ์ ลองย่อลิงก์ดู</div>
+                </MotionResultBox>
               )}
-            </ResultBox>
-
+              {!result && (
+                <ResultBox style={{color:'#888'}}>ยังไม่มีผลลัพธ์ ลองย่อลิงก์ดู</ResultBox>
+              )}
+            </AnimatePresence>
           </div>
+
 
           <div style={{marginTop:12}}>
             <h3 style={{margin:'8px 0'}}>ประวัติ (History)</h3>
             <HistoryContainer>
               <HistoryList>
                 {history.length === 0 && <div style={{color:'#999'}}>ยังไม่มีประวัติ</div>}
-                {history.map(item => (
-                  <HistoryItem key={item.id}>
-                    <div style={{display:'flex', flexDirection:'column', gap:6}}>
-                      {/* Original URL */}
-                      <div
-                        style={{
-                          fontSize:13,
-                          fontWeight:600,
-                          maxWidth:300,
-                          overflow:'hidden',
-                          textOverflow:'ellipsis',
-                          whiteSpace:'nowrap',
-                        }}
-                        title={item.original}
-                      >
-                        {item.original}
-                      </div>
-
-                      {/* Short URL */}
-                      <div
-                        style={{
-                          fontSize:13,
-                          overflow:'hidden',
-                          textOverflow:'ellipsis',
-                          whiteSpace:'nowrap',
-                          maxWidth:300,
-                        }}
-                        title={item.short}
-                      >
-                        {item.short}
-                      </div>
-
-                      {/* Alias */}
-                      {item.alias && (
-                        <div style={{ fontSize:12, marginTop:6, marginBottom:6 }}>
-                          <Tag>alias: {item.alias}</Tag>
+                <AnimatePresence initial={false}>
+                  {history.map((item, index) => (
+                    <MotionHistoryItem
+                      key={item.id}
+                      initial={{ opacity: 0, y: -20 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -20 }}
+                      transition={{ duration: 0.5, delay: index * 0.05 }} 
+                    >
+                      <div style={{display:'flex', flexDirection:'column', gap:6}}>
+                        {/* Original URL */}
+                        <div
+                          style={{
+                            fontSize:13,
+                            fontWeight:600,
+                            maxWidth:300,
+                            overflow:'hidden',
+                            textOverflow:'ellipsis',
+                            whiteSpace:'nowrap',
+                          }}
+                          title={item.original}
+                        >
+                          {item.original}
                         </div>
-                      )}
 
-                      {/* Timestamp */}
-                      <div style={{ fontSize:11, color:'#888' }}>
-                        {new Date(item.createdAt).toLocaleString()}
+                        {/* Short URL */}
+                        <div
+                          style={{
+                            fontSize:13,
+                            overflow:'hidden',
+                            textOverflow:'ellipsis',
+                            whiteSpace:'nowrap',
+                            maxWidth:300,
+                          }}
+                          title={item.short}
+                        >
+                          {item.short}
+                        </div>
+
+                        {/* Alias */}
+                        {item.alias && (
+                          <div style={{ fontSize:12, marginTop:6, marginBottom:6 }}>
+                            <Tag>alias: {item.alias}</Tag>
+                          </div>
+                        )}
+
+                        {/* Timestamp */}
+                        <div style={{ fontSize:11, color:'#888' }}>
+                          {new Date(item.createdAt).toLocaleString()}
+                        </div>
                       </div>
-                    </div>
 
-                    <Controls>
-                      <SmallButton onClick={()=>{ copy(item.short).then(()=>alert('คัดลอกแล้ว')) }}>Copy</SmallButton>
-                      <SmallButton onClick={()=>window.open(item.short, '_blank')}>Open</SmallButton>
-                      <SmallButton onClick={()=>handleDeleteHistoryItem(item.id)}>Delete</SmallButton>
-                    </Controls>
-                  </HistoryItem>
-
-                ))}
+                      <Controls>
+                        <SmallButton onClick={()=>{ copy(item.short).then(()=>alert('คัดลอกแล้ว')) }}>Copy</SmallButton>
+                        <SmallButton onClick={()=>window.open(item.short, '_blank')}>Open</SmallButton>
+                        <SmallButton onClick={()=>handleDeleteHistoryItem(item.id)}>Delete</SmallButton>
+                      </Controls>
+                    </MotionHistoryItem>
+                  ))}
+                </AnimatePresence>
               </HistoryList>
             </HistoryContainer>
           </div>
+
 
 
         </Left>
