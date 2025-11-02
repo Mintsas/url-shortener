@@ -356,7 +356,7 @@ export default function App() {
           {error && <div style={{color:'#c65900ff', padding:'8px 0'}}>{error}</div>}
 
           <div style={{marginTop:8}}>
-            <h3 style={{margin:'8px 0'}}>ผลลัพธ์</h3>
+            <h3 style={{margin:'8px 0'}}>ผลลัพธ์ (Result)</h3>
             <AnimatePresence>
               {result && (
                 <MotionResultBox
@@ -482,7 +482,7 @@ export default function App() {
 
         <Right>
           <div>
-            <h3 style={{margin:'8px 0'}}>เครื่องมือ</h3>
+            <h3 style={{margin:'8px 0'}}>เครื่องมือ (Tools)</h3>
             <div style={{display:'flex', gap:8, marginBottom:8}}>
               <Button style={{flex:1}} onClick={handleExport}>Export Backup</Button>
               
