@@ -281,6 +281,15 @@ export default function App() {
   if (!key) { setError('Alias ไม่ถูกต้อง'); return; }
   if (aliases[key]) { setError('Alias นี้ถูกใช้งานแล้ว'); return; }
 
+    /** Repeat links */
+  const existing = history.find(item => item.original === normalized);
+  if (existing) {
+    setResult(existing); // แสดงผลลัพธ์เดิม
+    setError('ลิงก์นี้เคยถูกย่อแล้วค่ะ'); // แจ้งผู้ใช้
+    return; // ออกจากฟังก์ชัน ไม่ต้องย่อซ้ำ
+  }
+
+
   const origin = window.location.origin + '/' + key;
   setAliases(prev => ({ ...prev, [key]: normalized }));
   const newEntry = { id: Date.now(), original: normalized, short: origin, alias: key, createdAt: new Date().toISOString() };
@@ -290,7 +299,7 @@ export default function App() {
   setCustomAlias('');
 }
 
-
+  /** Function in History part */
   function handleCopyShort() {
     if (!result) return;
     copy(result.short).then(ok => {
@@ -307,7 +316,7 @@ export default function App() {
   function handleDeleteHistoryItem(id) {
     setHistory(h => h.filter(x => x.id !== id));
   }
-
+  /** For EXPORT BACKUP */
   function handleExport() {
     const data = { history, aliases };
     const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
@@ -318,7 +327,7 @@ export default function App() {
     a.click();
     URL.revokeObjectURL(url);
   }
-
+  /** For IMPORT BACKUP */
   function handleImport(e) {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -333,7 +342,7 @@ export default function App() {
     };
     reader.readAsText(file);
   }
-
+          /** --------------USER INTERFACE---------------------*/
   return (
       <Page style={{ position: "relative", overflow: "hidden" }}>
         <LeafFall />
@@ -353,7 +362,20 @@ export default function App() {
             <Button onClick={handleShorten} disabled={isLoading || !url}>Use Alias</Button>
           </FieldRow>
 
-          {error && <div style={{color:'#c65900ff', padding:'8px 0'}}>{error}</div>}
+          {/** warning style */}
+          <AnimatePresence>
+            {error && (
+              <motion.div
+                key="error"
+                initial={{ opacity: 0, scale: 0.8 }}  
+                animate={{ opacity: 1, scale: 1 }}        
+                transition={{ type: 'spring', stiffness: 300, damping: 20 }}
+                style={{ color:'#c65900ff', padding:'8px 0' }}
+              >
+                {error}
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           <div style={{marginTop:8}}>
             <h3 style={{margin:'8px 0'}}>ผลลัพธ์ (Result)</h3>
@@ -482,7 +504,13 @@ export default function App() {
 
         <Right>
           <div>
-            <h3 style={{margin:'8px 0'}}>เครื่องมือ (Tools)</h3>
+            <h3 style={{margin:'8px 0'}}>สำรองข้อมูล (Backup)</h3>
+              <small style={{ display: 'block', margin: '8px 0 16px 0' }}>
+                ใช้สำรองข้อมูลประวัติการย่อลิงก์ทั้งหมดของคุณ เก็บไว้ในไฟล์<br/>
+                เช่น ลิงค์ google form, Portfolio ฯลฯ<br/>
+                เพื่อให้คุณสามารถ ดาวน์โหลดข้อมูล พวกนี้ออกมาเก็บไว้เอง<br/>
+                และ นำกลับมาใช้อีกครั้ง ได้ในอนาคต ถ้าคุณเคยลบประวัติในเบราว์เซอร์ไป
+              </small>
             <div style={{display:'flex', gap:8, marginBottom:8}}>
               <Button style={{flex:1}} onClick={handleExport}>Export Backup</Button>
               
